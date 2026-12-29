@@ -202,8 +202,8 @@
             </button>
         </section>
 
-        <!-- Mode Selector Tabs -->
-        <nav class="grid grid-cols-3 gap-2 p-1.5 glass-panel rounded-2xl border border-white/10">
+        <!-- Mode Selector Tabs (2 Games) -->
+        <nav class="grid grid-cols-2 gap-2 p-1.5 glass-panel rounded-2xl border border-white/10">
             <button onclick="switchMode('wheel')" id="tab-wheel" class="tab-active btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
                 <i data-lucide="loader-pinwheel" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 <span>วงล้อสั่งดื่ม</span>
@@ -211,10 +211,6 @@
             <button onclick="switchMode('kings')" id="tab-kings" class="btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
                 <i data-lucide="spade" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 <span>ไพ่ King's Cup</span>
-            </button>
-            <button onclick="switchMode('tod')" id="tab-tod" class="btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
-                <i data-lucide="flame" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                <span>จริงหรือท้า</span>
             </button>
         </nav>
 
@@ -308,36 +304,6 @@
             </div>
         </section>
 
-        <!-- MODE 3: TRUTH OR DARE -->
-        <section id="mode-tod" class="hidden glass-panel rounded-3xl p-5 sm:p-8 flex flex-col items-center gap-6 border border-cyan-500/30">
-            <div class="text-center">
-                <h3 class="text-xl sm:text-2xl font-extrabold text-cyan-300 text-glow-cyan">🔥 จริงหรือท้า (Truth or Dare)</h3>
-                <p class="text-slate-300 text-sm">เลือกชะตาชีวิตของคุณ... ตอบจริง ทำคำท้า หรือดื่ม!</p>
-            </div>
-
-            <div id="todCard" class="w-full max-w-lg min-h-[210px] rounded-3xl bg-gradient-to-br from-slate-900/90 to-purple-950/80 border-2 border-white/15 p-6 flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-300">
-                <span id="todBadge" class="hidden mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
-                <p id="todText" class="text-xl sm:text-2xl font-bold text-white leading-relaxed">
-                    กดเลือก <span class="text-cyan-400">"จริง (Truth)"</span> หรือ <span class="text-pink-400">"ท้า (Dare)"</span> ด้านล่างเลย!
-                </p>
-            </div>
-
-            <div class="w-full max-w-lg grid grid-cols-2 gap-3 sm:gap-4">
-                <button onclick="pickTruthOrDare('truth')" class="btn-party py-4 px-3 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-extrabold text-lg glow-cyan transition flex flex-col items-center justify-center gap-1">
-                    <i data-lucide="message-circle-question" class="w-6 h-6"></i>
-                    <span>จริง (Truth)</span>
-                </button>
-                <button onclick="pickTruthOrDare('dare')" class="btn-party py-4 px-3 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 hover:brightness-110 text-white font-extrabold text-lg glow-pink transition flex flex-col items-center justify-center gap-1">
-                    <i data-lucide="flame" class="w-6 h-6"></i>
-                    <span>ท้า (Dare)</span>
-                </button>
-            </div>
-
-            <button id="btnTodDrink" onclick="todDrinkPenalty()" class="hidden btn-party w-full max-w-lg py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-base glow-yellow transition flex items-center justify-center gap-2">
-                <span>🍺 ไม่ทำ! ขอเลือกดื่มแทน</span>
-            </button>
-        </section>
-
     </main>
 
     <!-- Result Modal -->
@@ -391,19 +357,12 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xl font-extrabold text-yellow-300 flex items-center gap-2">
                     <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    <span>เพิ่มคำสั่ง / คำถามเอง</span>
+                    <span>เพิ่มคำสั่งวงล้อเอง</span>
                 </h3>
                 <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
-            <label class="text-xs font-semibold text-slate-300 mb-1.5">เลือกโหมดที่ต้องการเพิ่ม:</label>
-            <select id="customCategory" class="w-full bg-black/50 border border-white/20 rounded-xl px-3 py-2.5 text-white mb-3 focus:outline-none focus:border-yellow-400">
-                <option value="wheel">🎡 วงล้อสั่งดื่ม</option>
-                <option value="truth">💬 คำถามจริง (Truth)</option>
-                <option value="dare">🔥 คำท้า (Dare)</option>
-            </select>
 
             <form onsubmit="addCustomItem(event)" class="flex gap-2 mb-4">
                 <input id="customItemInput" type="text" placeholder="เช่น ดื่มแบบไม่ใช้มือ..." maxlength="80" class="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-yellow-400">
@@ -447,22 +406,6 @@
             "ทุกคนดื่มหมดแก้วพร้อมกัน!"
         ];
 
-        const DEFAULT_TRUTHS = [
-            "ความลับที่ยังไม่เคยบอกใครในวงนี้คืออะไร?",
-            "แอบชอบใครในวงนี้บ้างไหม?",
-            "วีรกรรมเมาที่อายที่สุดในชีวิตคืออะไร?",
-            "แฟนเก่าคนไหนที่ยังจำได้แม่นที่สุด?",
-            "ครั้งสุดท้ายที่โกหกเพื่อนคือเรื่องอะไร?"
-        ];
-
-        const DEFAULT_DARES = [
-            "ส่งสติกเกอร์หาคนล่าสุดในแชต",
-            "เต้นตามเพลงที่เพื่อนเปิด 15 วินาที",
-            "โทรหาเพื่อนสนิทแล้วบอกว่าคิดถึง",
-            "ให้เพื่อนในวงเลือกโพสต์สตอรี่ 1 รูป",
-            "ดื่ม 1 อึกแบบไม่ใช้มือจับแก้ว"
-        ];
-
         const WHEEL_COLORS = [
             "#ff007f", "#7928ca", "#00b4d8", "#ffbe0b",
             "#fb5607", "#8338ec", "#ff006e", "#3a86ff",
@@ -485,14 +428,11 @@
             "K": { title: "สั่งใครก็ได้ดื่มหมดแก้ว", desc: "สั่งใครก็ได้ดื่มหมดแก้ว" }
         };
 
-        // Load or initialize state (default players = empty array)
         let state = {
-            players: JSON.parse(localStorage.getItem('pg_v2_players')) || [],
+            players: JSON.parse(localStorage.getItem('pg_v3_players')) || [],
             currentPlayerIdx: 0,
             soundEnabled: true,
-            wheelItems: JSON.parse(localStorage.getItem('pg_v2_wheel')) || [...DEFAULT_WHEEL_ITEMS],
-            truths: JSON.parse(localStorage.getItem('pg_v2_truths')) || [...DEFAULT_TRUTHS],
-            dares: JSON.parse(localStorage.getItem('pg_v2_dares')) || [...DEFAULT_DARES],
+            wheelItems: JSON.parse(localStorage.getItem('pg_v3_wheel')) || [...DEFAULT_WHEEL_ITEMS],
             currentRotation: 0,
             isSpinning: false,
             deck: [],
@@ -501,10 +441,8 @@
         };
 
         function saveState() {
-            localStorage.setItem('pg_v2_players', JSON.stringify(state.players));
-            localStorage.setItem('pg_v2_wheel', JSON.stringify(state.wheelItems));
-            localStorage.setItem('pg_v2_truths', JSON.stringify(state.truths));
-            localStorage.setItem('pg_v2_dares', JSON.stringify(state.dares));
+            localStorage.setItem('pg_v3_players', JSON.stringify(state.players));
+            localStorage.setItem('pg_v3_wheel', JSON.stringify(state.wheelItems));
         }
 
         // ==========================================
@@ -589,7 +527,7 @@
         }
 
         function switchMode(mode) {
-            ['wheel', 'kings', 'tod'].forEach(m => {
+            ['wheel', 'kings'].forEach(m => {
                 document.getElementById(`mode-${m}`).classList.toggle('hidden', m !== mode);
                 const tab = document.getElementById(`tab-${m}`);
                 if (m === mode) {
@@ -823,75 +761,30 @@
         }
 
         // ==========================================
-        // 7. TRUTH OR DARE
-        // ==========================================
-        function pickTruthOrDare(type) {
-            const list = type === 'truth' ? state.truths : state.dares;
-            if (!list || list.length === 0) {
-                showToast('ยังไม่มีคำถามในหมวดนี้ เพิ่มได้ในเมนูตั้งค่า');
-                return;
-            }
-            const prompt = list[Math.floor(Math.random() * list.length)];
-            const badge = document.getElementById('todBadge');
-            const textEl = document.getElementById('todText');
-            const drinkBtn = document.getElementById('btnTodDrink');
-
-            badge.classList.remove('hidden');
-            if (type === 'truth') {
-                badge.textContent = '💬 จริง (TRUTH)';
-                badge.className = 'mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-cyan-500 text-slate-950';
-                playTone(523.25, 'sine', 0.12, 0.14);
-            } else {
-                badge.textContent = '🔥 ท้า (DARE)';
-                badge.className = 'mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-500 text-white';
-                playTone(659.25, 'triangle', 0.12, 0.14);
-            }
-            textEl.textContent = prompt;
-            drinkBtn.classList.remove('hidden');
-        }
-
-        function todDrinkPenalty() {
-            fireConfetti();
-            playWinSound();
-            const subtitle = state.players.length > 0 ? `ตาของ ${state.players[state.currentPlayerIdx]}` : 'บทลงโทษ';
-            showResultModal('🍺', subtitle, 'ไม่ทำ! ดื่มแทน 1 แก้ว!');
-            document.getElementById('btnTodDrink').classList.add('hidden');
-        }
-
-        // ==========================================
-        // 8. CUSTOM SETTINGS
+        // 7. CUSTOM SETTINGS
         // ==========================================
         function addCustomItem(e) {
             e.preventDefault();
-            const cat = document.getElementById('customCategory').value;
             const input = document.getElementById('customItemInput');
             const val = input.value.trim();
             if (!val) return;
 
-            if (cat === 'wheel') {
-                state.wheelItems.push(val);
-                drawWheel();
-            } else if (cat === 'truth') {
-                state.truths.push(val);
-            } else if (cat === 'dare') {
-                state.dares.push(val);
-            }
+            state.wheelItems.push(val);
+            drawWheel();
             input.value = '';
             saveState();
-            showToast('✅ เพิ่มคำสั่งเรียบร้อย!');
+            showToast('✅ เพิ่มคำสั่งวงล้อเรียบร้อย!');
         }
 
         function resetAllDefaults() {
             state.wheelItems = [...DEFAULT_WHEEL_ITEMS];
-            state.truths = [...DEFAULT_TRUTHS];
-            state.dares = [...DEFAULT_DARES];
             saveState();
             drawWheel();
             showToast('รีเซ็ตคำสั่งกลับเป็นค่าเริ่มต้นแล้ว');
         }
 
         // ==========================================
-        // 9. INIT APP
+        // 8. INIT APP
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
