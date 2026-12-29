@@ -558,15 +558,17 @@
             }
         }
 
-        function nextPlayer() {
+        function nextPlayer(silent = false) {
             if (state.players.length === 0) {
-                showToast('กดไอคอนรูปคนมุมขวาบนเพื่อเพิ่มชื่อผู้เล่นก่อนนะ');
-                openModal('playersModal');
+                if (!silent) {
+                    showToast('กดไอคอนรูปคนมุมขวาบนเพื่อเพิ่มชื่อผู้เล่นก่อนนะ');
+                    openModal('playersModal');
+                }
                 return;
             }
             state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
             updatePlayerUI();
-            playTone(587.33, 'sine', 0.09, 0.12);
+            if (!silent) playTone(587.33, 'sine', 0.09, 0.12);
         }
 
         function addPlayer(e) {
@@ -748,6 +750,7 @@
                 if (card.rank === 'K') fireConfetti();
 
                 updateKingsUI();
+                nextPlayer(true);
             }, 150);
         }
 
@@ -793,7 +796,5 @@
             initDeck();
         });
     </script>
-</body>
-</html>
 </body>
 </html>
