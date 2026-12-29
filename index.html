@@ -499,29 +499,29 @@
         ];
 
         const DEFAULT_TRUTHS = [
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?"
         ];
 
         const DEFAULT_DARES = [
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            ""
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?",
+            "?"
         ];
 
         const KINGS_CUP_RULES = {
@@ -878,10 +878,10 @@
                     state.kingsDrawn++;
                     document.getElementById('kingsCount').textContent = `${state.kingsDrawn}/4`;
                     if (state.kingsDrawn === 4) {
-                        showResultModal('👑', `${state.players[state.currentPlayerIdx]} ซวยแล้ว!`, 'K ใบที่ 4!! ดื่มแก้วกลางหมดแก้ว!!');
+                        showResultModal('👑', `${state.players[state.currentPlayerIdx]} ซวยแล้ว!`, 'K ใบที่ 4!! สั่งใครดี!!');
                     } else {
                         playWinSound();
-                        showToast(`เทลงแก้วกลาง! (K ใบที่ ${state.kingsDrawn}/4)`);
+                        showToast(`สั่งใครดี! (K ใบที่ ${state.kingsDrawn}/4)`);
                     }
                 }
 
