@@ -878,7 +878,7 @@
                     state.kingsDrawn++;
                     document.getElementById('kingsCount').textContent = `${state.kingsDrawn}/4`;
                     if (state.kingsDrawn === 4) {
-                        showResultModal('👑', `${state.players[state.currentPlayerIdx]} ซวยแล้ว!`, 'K ใบที่ 4!! สั่งใครดี!!');
+                        showResultModal('👑', `${state.players[state.currentPlayerIdx]} !!`, 'K ใบที่ 4!! สั่งใครดี!!');
                     } else {
                         playWinSound();
                         showToast(`สั่งใครดี! (K ใบที่ ${state.kingsDrawn}/4)`);
