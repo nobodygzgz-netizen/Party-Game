@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Party Night! - เกมวงเหล้าสายปาร์ตี้</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & Prompt for crisp Thai party typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for celebration effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f0ff;
+            --neon-purple: #b026ff;
+            --neon-yellow: #ffe600;
+            --bg-dark: #090616;
+            --card-dark: rgba(23, 16, 48, 0.85);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(176, 38, 255, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(255, 0, 127, 0.08) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Neon Glow Utilities */
+        .glow-pink { box-shadow: 0 0 15px rgba(255, 0, 127, 0.5), 0 0 30px rgba(255, 0, 127, 0.2); }
+        .glow-cyan { box-shadow: 0 0 15px rgba(0, 240, 255, 0.5), 0 0 30px rgba(0, 240, 255, 0.2); }
+        .glow-purple { box-shadow: 0 0 15px rgba(176, 38, 255, 0.5), 0 0 30px rgba(176, 38, 255, 0.2); }
+        .glow-yellow { box-shadow: 0 0 15px rgba(255, 230, 0, 0.5), 0 0 30px rgba(255, 230, 0, 0.2); }
+
+        .text-glow-pink { text-shadow: 0 0 12px rgba(255, 0, 127, 0.8); }
+        .text-glow-cyan { text-shadow: 0 0 12px rgba(0, 240, 255, 0.8); }
+        .text-glow-yellow { text-shadow: 0 0 12px rgba(255, 230, 0, 0.8); }
+
+        .glass-panel {
+            background: var(--card-dark);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Active Tab Styling */
+        .tab-active {
+            background: linear-gradient(135deg, rgba(255,0,127,0.9), rgba(176,38,255,0.9));
+            color: white;
+            box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        /* Wheel Container */
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+        }
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(176, 38, 255, 0.45), inset 0 0 20px rgba(0,0,0,0.6);
+            border: 4px solid rgba(255,255,255,0.85);
+            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid #ffe600;
+            filter: drop-shadow(0 0 8px rgba(255,230,0,0.9));
+            z-index: 20;
+        }
+
+        /* 3D Card Flip Animation for King's Cup */
+        .card-scene {
+            perspective: 1000px;
+            width: 210px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .card-object {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            cursor: pointer;
+        }
+        .card-object.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+        .card-back {
+            background: linear-gradient(135deg, #2b0f54, #140826);
+            border: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), inset 0 0 20px rgba(176, 38, 255, 0.4);
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 0, 127, 0.08) 0px,
+                rgba(255, 0, 127, 0.08) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+        .card-front {
+            background: #ffffff;
+            color: #111827;
+            transform: rotateY(180deg);
+            border: 3px solid #f1f5f9;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); }
+            50% { box-shadow: 0 0 28px rgba(0, 240, 255, 0.8); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2.2s infinite;
+        }
+
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Button Press Feedback */
+        .btn-party:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-10">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-600 via-purple-600 to-cyan-400 flex items-center justify-center shadow-lg">
+                    <i data-lucide="party-popper" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-wide bg-gradient-to-r from-pink-400 via-yellow-300 to-cyan-400 bg-clip-text text-transparent leading-tight">
+                        PARTY NIGHT!
+                    </h1>
+                    <p class="text-[11px] text-slate-300 -mt-0.5">เกมวงเหล้าสุดมันส์ 🍻</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Sound Toggle -->
+                <button id="btnSoundToggle" onclick="toggleSound()" class="btn-party p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition text-cyan-300" title="เปิด/ปิดเสียง">
+                    <i id="iconSoundOn" data-lucide="volume-2" class="w-5 h-5"></i>
+                    <i id="iconSoundOff" data-lucide="volume-x" class="w-5 h-5 hidden text-slate-400"></i>
+                </button>
+                <!-- Players Modal Trigger -->
+                <button onclick="openModal('playersModal')" class="btn-party px-3 py-2 rounded-xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/50 transition flex items-center gap-1.5 text-sm font-semibold text-white">
+                    <i data-lucide="users" class="w-4 h-4 text-pink-300"></i>
+                    <span id="playerCountBadge">3</span>
+                </button>
+                <!-- Settings Modal Trigger -->
+                <button onclick="openModal('settingsModal')" class="btn-party p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition text-yellow-300" title="เพิ่มคำสั่งเอง">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 flex flex-col gap-5">
+
+        <!-- Current Player Turn Banner -->
+        <section class="glass-panel rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 border border-cyan-400/30 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shrink-0 glow-cyan">
+                    <i data-lucide="crown" class="w-6 h-6 text-slate-950"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-cyan-300 font-semibold uppercase tracking-wider">ตาของ</p>
+                    <h2 id="currentPlayerName" class="text-xl sm:text-2xl font-extrabold text-white truncate text-glow-cyan">
+                        บอส
+                    </h2>
+                </div>
+            </div>
+            <button onclick="nextPlayer()" class="btn-party shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-sm flex items-center gap-1.5 shadow-lg transition">
+                <span>คนต่อไป</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+        </section>
+
+        <!-- Mode Selector Tabs -->
+        <nav class="grid grid-cols-3 gap-2 p-1.5 glass-panel rounded-2xl border border-white/10">
+            <button onclick="switchMode('wheel')" id="tab-wheel" class="tab-active btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
+                <i data-lucide="loader-pinwheel" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span>วงล้อสั่งดื่ม</span>
+            </button>
+            <button onclick="switchMode('kings')" id="tab-kings" class="btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
+                <i data-lucide="spade" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span>ไพ่ King's Cup</span>
+            </button>
+            <button onclick="switchMode('tod')" id="tab-tod" class="btn-party py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-transparent">
+                <i data-lucide="flame" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span>จริงหรือท้า</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MODE 1: SPIN THE WHEEL ==================== -->
+        <section id="mode-wheel" class="glass-panel rounded-3xl p-5 sm:p-8 flex flex-col items-center gap-6 border border-pink-500/30">
+            <div class="text-center">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-pink-400 text-glow-pink">🎡 วงล้อสั่งดื่มสุดปั่น</h3>
+                <p class="text-slate-300 text-sm">กดหมุนวงล้อแล้วทำตามคำสั่งทันที!</p>
+            </div>
+
+            <div class="wheel-container my-2">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                <!-- Center Button Overlay -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-slate-900 border-4 border-yellow-400 flex items-center justify-center shadow-xl z-10 pointer-events-none">
+                    <span class="text-2xl">🍻</span>
+                </div>
+            </div>
+
+            <button id="btnSpin" onclick="spinWheel()" class="btn-party w-full max-w-xs py-4 rounded-2xl bg-gradient-to-r from-pink-600 via-purple-600 to-cyan-500 hover:brightness-110 text-white font-extrabold text-xl tracking-wide glow-pink transition flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                <span>หมุนวงล้อ!</span>
+            </button>
+        </section>
+
+        <!-- ==================== MODE 2: KING'S CUP ==================== -->
+        <section id="mode-kings" class="hidden glass-panel rounded-3xl p-5 sm:p-8 flex flex-col items-center gap-6 border border-purple-500/30">
+            <!-- Top Stats -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-purple-300">🃏 ไพ่สั่งดื่ม (King's Cup)</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm">แตะที่ไพ่เพื่อจั่วใบต่อไป</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold flex items-center gap-1.5">
+                        <span class="text-yellow-400">👑 K:</span>
+                        <span id="kingsCount" class="text-white">0/4</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+                        <span id="cardsRemaining" class="text-white">52</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Card Deck -->
+            <div class="card-scene my-2" onclick="drawCard()">
+                <div id="playingCard" class="card-object">
+                    <!-- Back of Card -->
+                    <div class="card-face card-back">
+                        <div class="w-20 h-20 rounded-full bg-white/10 border-2 border-cyan-400/60 flex items-center justify-center mb-3">
+                            <span class="text-4xl">👑</span>
+                        </div>
+                        <p class="text-cyan-300 font-extrabold tracking-widest text-lg">KING'S CUP</p>
+                        <p class="text-white/60 text-xs mt-1">แตะเพื่อจั่วไพ่</p>
+                    </div>
+                    <!-- Front of Card -->
+                    <div id="cardFront" class="card-face card-front p-4 justify-between">
+                        <div class="w-full flex justify-between items-start leading-none">
+                            <div class="flex flex-col items-center">
+                                <span id="cardRankTop" class="text-3xl font-extrabold">A</span>
+                                <span id="cardSuitTop" class="text-2xl">♠</span>
+                            </div>
+                        </div>
+                        <div id="cardSuitCenter" class="text-7xl select-none">♠</div>
+                        <div class="w-full flex justify-end items-end leading-none rotate-180">
+                            <div class="flex flex-col items-center">
+                                <span id="cardRankBottom" class="text-3xl font-extrabold">A</span>
+                                <span id="cardSuitBottom" class="text-2xl">♠</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Rule Box -->
+            <div id="cardRuleBox" class="w-full max-w-md bg-black/40 border border-purple-400/40 rounded-2xl p-4 text-center min-h-[100px] flex flex-col justify-center">
+                <h4 id="cardRuleTitle" class="text-lg font-extrabold text-yellow-300">พร้อมจั่วไพ่หรือยัง?</h4>
+                <p id="cardRuleDesc" class="text-slate-200 text-sm mt-1">แตะที่ไพ่ด้านบน หรือกดปุ่มจั่วไพ่ด้านล่างเพื่อเริ่มเกม!</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="w-full max-w-md flex items-center gap-3">
+                <button id="btnDrawCard" onclick="drawCard()" class="btn-party flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:brightness-110 text-white font-extrabold text-lg glow-purple transition">
+                    จั่วไพ่
+                </button>
+                <button onclick="resetDeck()" class="btn-party py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold transition flex items-center gap-1.5" title="สับไพ่ใหม่">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    <span class="hidden sm:inline">เริ่มใหม่</span>
+                </button>
+            </div>
+
+            <!-- History Strip -->
+            <div class="w-full max-w-md">
+                <p class="text-xs text-slate-400 font-semibold mb-2">ไพ่ที่ออกไปแล้ว:</p>
+                <div id="cardHistory" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 min-h-[38px]">
+                    <span class="text-xs text-slate-500 italic self-center">ยังไม่มีไพ่ที่ถูกจั่ว</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 3: TRUTH OR DARE ==================== -->
+        <section id="mode-tod" class="hidden glass-panel rounded-3xl p-5 sm:p-8 flex flex-col items-center gap-6 border border-cyan-500/30">
+            <div class="text-center">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-cyan-300 text-glow-cyan">🔥 จริงหรือท้า (Truth or Dare)</h3>
+                <p class="text-slate-300 text-sm">เลือกชะตาชีวิตของคุณ... ตอบจริง ทำคำท้า หรือดื่ม!</p>
+            </div>
+
+            <!-- Prompt Display Card -->
+            <div id="todCard" class="w-full max-w-lg min-h-[210px] rounded-3xl bg-gradient-to-br from-slate-900/90 to-purple-950/80 border-2 border-white/15 p-6 flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-300">
+                <span id="todBadge" class="hidden mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+                <p id="todText" class="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                    กดเลือก <span class="text-cyan-400">"จริง (Truth)"</span> หรือ <span class="text-pink-400">"ท้า (Dare)"</span> ด้านล่างเลย!
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full max-w-lg grid grid-cols-2 gap-3 sm:gap-4">
+                <button onclick="pickTruthOrDare('truth')" class="btn-party py-4 px-3 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-extrabold text-lg glow-cyan transition flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="message-circle-question" class="w-6 h-6"></i>
+                    <span>จริง (Truth)</span>
+                </button>
+                <button onclick="pickTruthOrDare('dare')" class="btn-party py-4 px-3 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 hover:brightness-110 text-white font-extrabold text-lg glow-pink transition flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="flame" class="w-6 h-6"></i>
+                    <span>ท้า (Dare)</span>
+                </button>
+            </div>
+
+            <!-- Penalty Button -->
+            <button id="btnTodDrink" onclick="todDrinkPenalty()" class="hidden btn-party w-full max-w-lg py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-base glow-yellow transition flex items-center justify-center gap-2">
+                <span>🍺 ไม่ทำ! ขอเลือกดื่มแทน</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Result Modal (Used for Wheel spin & big events) -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="animate-pop glass-panel border-2 border-yellow-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl glow-yellow">
+            <div id="resultEmoji" class="text-6xl mb-3">🍻</div>
+            <p id="resultSubtitle" class="text-xs font-bold uppercase tracking-widest text-yellow-300 mb-1">ผลลัพธ์</p>
+            <h3 id="resultTitle" class="text-2xl sm:text-3xl font-extrabold text-white mb-6 leading-snug">ดื่ม 1 อึก!</h3>
+            <div class="flex flex-col gap-2.5">
+                <button onclick="closeResultAndNext()" class="btn-party w-full py-3.5 rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 text-slate-950 font-extrabold text-lg shadow-lg">
+                    ตกลง & ไปคนต่อไป
+                </button>
+                <button onclick="closeModal('resultModal')" class="btn-party w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-sm">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Players Management Modal -->
+    <div id="playersModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="animate-pop glass-panel border border-purple-400/50 rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-pink-400"></i>
+                    <span>รายชื่อผู้เล่นในวง</span>
+                </h3>
+                <button onclick="closeModal('playersModal')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Add Player Input -->
+            <form onsubmit="addPlayer(event)" class="flex gap-2 mb-4">
+                <input id="newPlayerInput" type="text" placeholder="พิมพ์ชื่อเพื่อน..." maxlength="20" class="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400">
+                <button type="submit" class="btn-party px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">
+                    เพิ่ม
+                </button>
+            </form>
+
+            <!-- Players List -->
+            <div id="playersList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <button onclick="closeModal('playersModal')" class="mt-4 w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-white transition">
+                เสร็จสิ้น
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Prompts / Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="animate-pop glass-panel border border-yellow-400/50 rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-yellow-300 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>เพิ่มคำสั่ง / คำถามเอง</span>
+                </h3>
+                <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Category Selector -->
+            <label class="text-xs font-semibold text-slate-300 mb-1.5">เลือกโหมดที่ต้องการเพิ่ม:</label>
+            <select id="customCategory" class="w-full bg-black/50 border border-white/20 rounded-xl px-3 py-2.5 text-white mb-3 focus:outline-none focus:border-yellow-400">
+                <option value="wheel">🎡 วงล้อสั่งดื่ม</option>
+                <option value="truth">💬 คำถามจริง (Truth)</option>
+                <option value="dare">🔥 คำท้า (Dare)</option>
+            </select>
+
+            <form onsubmit="addCustomItem(event)" class="flex gap-2 mb-4">
+                <input id="customItemInput" type="text" placeholder="เช่น ดื่มแบบไม่ใช้มือ..." maxlength="80" class="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-yellow-400">
+                <button type="submit" class="btn-party px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold">
+                    เพิ่ม
+                </button>
+            </form>
+
+            <p class="text-xs text-slate-400 mb-2">ข้อมูลทั้งหมดถูกบันทึกไว้ในเครื่องของคุณอัตโนมัติ</p>
+
+            <div class="flex justify-between items-center mt-2 pt-3 border-t border-white/10">
+                <button onclick="resetAllDefaults()" class="text-xs text-rose-400 hover:text-rose-300 underline font-semibold">
+                    รีเซ็ตคำสั่งเป็นค่าเริ่มต้น
+                </button>
+                <button onclick="closeModal('settingsModal')" class="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-white text-sm">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900 border border-cyan-400 text-cyan-300 font-bold text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+        แจ้งเตือน
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DEFAULT DATA & STATE MANAGEMENT
+        // ==========================================
+        const DEFAULT_WHEEL_ITEMS = [
+            "ดื่ม 1 อึก",
+            "ดื่มหมดแก้ว!",
+            "เพื่อนซ้ายดื่ม",
+            "เพื่อนขวาดื่ม",
+            "สั่งใครก็ได้ดื่ม 2 อึก",
+            "รอดตัวไป!",
+            "ร้องเพลง 1 ท่อน",
+            "จับบัดดี้ดื่มคู่",
+            "โพสต์ท่าถ่ายรูป",
+            "ทุกคนดื่มพร้อมกัน!"
+        ];
+
+        const WHEEL_COLORS = [
+            "#ff007f", "#7928ca", "#00b4d8", "#ffbe0b",
+            "#fb5607", "#8338ec", "#ff006e", "#3a86ff",
+            "#06d6a0", "#ef476f"
+        ];
+
+        const DEFAULT_TRUTHS = [
+            "เคยแอบชอบแฟนเพื่อนหรือคนใกล้ตัวไหม?",
+            "ความลับที่ยังไม่เคยบอกใครในวงนี้คืออะไร?",
+            "ครั้งล่าสุดที่เมาแล้วทำเรื่องน่าอายที่สุดคือตอนไหน?",
+            "ถ้าเลือกจูบได้ 1 คนในวงนี้ จะเลือกใคร?",
+            "เคยแอบเทนัดเพื่อนเพื่อไปหาแฟนไหม?",
+            "รูปในมือถือที่ไม่อยากให้ใครเห็นที่สุดคือรูปอะไร?",
+            "สเปกที่แท้จริงกับคนที่เคยคบ ต่างกันไหม?",
+            "เคยโดนหักอกหนักที่สุดเพราะอะไร?",
+            "ใครในวงนี้ที่คิดว่าเจ้าชู้ที่สุด?",
+            "เคยโกหกพ่อแม่เรื่องไหนที่พีคที่สุด?"
+        ];
+
+        const DEFAULT_DARES = [
+            "ส่งสติกเกอร์หัวใจให้แชทล่าสุดใน LINE",
+            "ดื่ม 1 แก้วแบบไม่ใช้มือจับ!",
+            "ทำท่าเซ็กซี่ที่สุดแล้วให้เพื่อนถ่ายรูป",
+            "เต้นท่าไก่ย่างหรือท่ายอดฮิต 15 วินาที",
+            "ให้เพื่อนทางขวาสั่งใครก็ได้ดื่มแทน 1 คน หรือดื่มเอง",
+            "พูดประโยคว่า 'รักนะจุ๊บๆ' กับคนที่นั่งตรงข้าม",
+            "โชว์หน้าจอโฮมมือถือให้ทุกคนในวงดู 10 วินาที",
+            "พูดภาษาอื่นหรือสำเนียงแปลกๆ จนกว่าจะถึงตาต่อไป",
+            "ให้เพื่อน 1 คนในวงโพสต์สตอรี่อะไรก็ได้ลงเครื่องเรา",
+            "ชนแก้วกับทุกคนในวงแล้วดื่ม 2 อึก!"
+        ];
+
+        const KINGS_CUP_RULES = {
+            "A": { title: "ดื่มคนเดียว! (Waterfall / Ace)", desc: "ตาของคนจั่ว ดื่มเองคนเดียว 1 อึกเน้นๆ เพื่อเปิดความมันส์" },
+            "2": { title: "สั่งเพื่อนดื่ม (You)", desc: "เลือกเพื่อนในวง 1 คนให้ดื่ม 1 อึก!" },
+            "3": { title: "ดื่มเอง (Me)", desc: "ไม่ต้องมองใครเลย จั่วได้เลขนี้ก็จัดเองเลย 1 อึก" },
+            "4": { title: "ยกมือช้าสุดดื่ม (Floor/Hands)", desc: "ทุกคนต้องรีบแตะพื้นหรือชูมือขึ้น ใครช้าที่สุดดื่ม!" },
+            "5": { title: "ผู้ชายดื่ม (Guys)", desc: "สุภาพบุรุษทุกท่านในวง ชนแก้วแล้วดื่มพร้อมกัน" },
+            "6": { title: "ผู้หญิงดื่ม (Chicks)", desc: "สาวๆ ทุกท่านในวง ชนแก้วแล้วดื่มสวยๆ 1 อึก" },
+            "7": { title: "เกมตัวเลข 7-Up (Heaven)", desc: "นับเลขเรียงไปเรื่อยๆ ห้ามพูดเลข 7 หรือเลขที่หาร 7 ลงตัว ให้ปรบมือแทน ใครพลาดดื่ม!" },
+            "8": { title: "ไปห้องน้ำได้ (Toilet Card)", desc: "เก็บไพ่นี้ไว้เป็นบัตรผ่านสำหรับลุกไปเข้าห้องน้ำได้ 1 ครั้ง" },
+            "9": { title: "พูดคำคล้องจอง (Rhyme)", desc: "เปิดคำ 1 คำ คนต่อไปต้องพูดคำคล้องจองให้ได้ภายใน 3 วิ ใครคิดไม่ออกดื่ม!" },
+            "10": { title: "เกมหมวดหมู่ (Categories)", desc: "ตั้งหมวดหมู่ เช่น ยี่ห้อรถ, ผลไม้ วนตอบไปเรื่อยๆ ใครซ้ำหรือช้าดื่ม!" },
+            "J": { title: "จับคู่บัดดี้ (Mate)", desc: "เลือกเพื่อน 1 คนเป็นบัดดี้ เมื่อไหร่ที่เราดื่ม บัดดี้ต้องดื่มด้วยทุกครั้ง!" },
+            "Q": { title: "ตั้งกฎใหม่ (Rule)", desc: "ตั้งกฎอะไรก็ได้ขึ้นมา 1 ข้อ เช่น ห้ามพูดคำว่า 'ไม่' ใครฝ่าฝืนดื่ม!" },
+            "K": { title: "เทลงแก้วกลาง (King's Cup)", desc: "เทเครื่องดื่มลงแก้วกลาง ใครจั่วได้ K ใบที่ 4 ต้องดื่มแก้วกลางหมดแก้ว!" }
+        };
+
+        // Load or initialize state
+        let state = {
+            players: JSON.parse(localStorage.getItem('pg_players')) || ['บอส', 'มายด์', 'เจมส์'],
+            currentPlayerIdx: 0,
+            soundEnabled: true,
+            wheelItems: JSON.parse(localStorage.getItem('pg_wheel')) || [...DEFAULT_WHEEL_ITEMS],
+            truths: JSON.parse(localStorage.getItem('pg_truths')) || [...DEFAULT_TRUTHS],
+            dares: JSON.parse(localStorage.getItem('pg_dares')) || [...DEFAULT_DARES],
+            currentRotation: 0,
+            isSpinning: false,
+            deck: [],
+            cardHistory: [],
+            kingsDrawn: 0
+        };
+
+        function saveState() {
+            localStorage.setItem('pg_players', JSON.stringify(state.players));
+            localStorage.setItem('pg_wheel', JSON.stringify(state.wheelItems));
+            localStorage.setItem('pg_truths', JSON.stringify(state.truths));
+            localStorage.setItem('pg_dares', JSON.stringify(state.dares));
+        }
+
+        // ==========================================
+        // 2. WEB AUDIO API SOUND EFFECTS
+        // ==========================================
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.1, vol = 0.15) {
+            if (!state.soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(vol, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!state.soundEnabled) return;
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 'triangle', 0.25, 0.18), i * 90);
+            });
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('iconSoundOn').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('iconSoundOff').classList.toggle('hidden', state.soundEnabled);
+            showToast(state.soundEnabled ? '🔊 เปิดเสียงเอฟเฟกต์แล้ว' : '🔇 ปิดเสียงเอฟเฟกต์แล้ว');
+        }
+
+        // ==========================================
+        // 3. UI UTILITIES & CONFETTI
+        // ==========================================
+        function fireConfetti() {
+            confetti({
+                particleCount: 90,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: ['#ff007f', '#00f0ff', '#ffe600', '#b026ff', '#ffffff']
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'playersModal') renderPlayersList();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showResultModal(emoji, subtitle, title) {
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultSubtitle').textContent = subtitle;
+            document.getElementById('resultTitle').textContent = title;
+            openModal('resultModal');
+            fireConfetti();
+            playWinSound();
+        }
+
+        function closeResultAndNext() {
+            closeModal('resultModal');
+            nextPlayer();
+        }
+
+        function switchMode(mode) {
+            playTone(600, 'sine', 0.08, 0.08);
+            ['wheel', 'kings', 'tod'].forEach(m => {
+                document.getElementById(`mode-${m}`).classList.toggle('hidden', m !== mode);
+                const tab = document.getElementById(`tab-${m}`);
+                if (m === mode) {
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('text-slate-300');
+                } else {
+                    tab.classList.remove('tab-active');
+                    tab.classList.add('text-slate-300');
+                }
+            });
+            if (mode === 'wheel') drawWheel();
+        }
+
+        // ==========================================
+        // 4. PLAYER MANAGEMENT
+        // ==========================================
+        function updateCurrentPlayerUI() {
+            if (state.players.length === 0) state.players = ['ผู้เล่น 1'];
+            if (state.currentPlayerIdx >= state.players.length) state.currentPlayerIdx = 0;
+            document.getElementById('currentPlayerName').textContent = state.players[state.currentPlayerIdx];
+            document.getElementById('playerCountBadge').textContent = state.players.length;
+        }
+
+        function nextPlayer() {
+            playTone(440, 'sine', 0.08, 0.1);
+            state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+            updateCurrentPlayerUI();
+            showToast(`ตาของ ${state.players[state.currentPlayerIdx]} แล้ว!`);
+        }
+
+        function renderPlayersList() {
+            const container = document.getElementById('playersList');
+            container.innerHTML = '';
+            state.players.forEach((name, idx) => {
+                const isCurrent = idx === state.currentPlayerIdx;
+                const el = document.createElement('div');
+                el.className = `flex items-center justify-between p-3 rounded-xl border ${isCurrent ? 'bg-cyan-500/20 border-cyan-400' : 'bg-white/5 border-white/10'}`;
+                el.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-full bg-purple-600/70 flex items-center justify-center text-xs font-bold">${idx + 1}</span>
+                        <span class="font-bold text-white">${name}</span>
+                        ${isCurrent ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 font-extrabold">ตาปัจจุบัน</span>' : ''}
+                    </div>
+                    <button onclick="removePlayer(${idx})" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/20 transition" title="ลบผู้เล่น">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(el);
+            });
+            lucide.createIcons();
+        }
+
+        function addPlayer(e) {
+            e.preventDefault();
+            const input = document.getElementById('newPlayerInput');
+            const name = input.value.trim();
+            if (!name) return;
+            state.players.push(name);
+            input.value = '';
+            saveState();
+            updateCurrentPlayerUI();
+            renderPlayersList();
+            playTone(700, 'sine', 0.1, 0.1);
+        }
+
+        function removePlayer(idx) {
+            if (state.players.length <= 1) {
+                showToast('ต้องมีผู้เล่นอย่างน้อย 1 คน!');
+                return;
+            }
+            state.players.splice(idx, 1);
+            if (state.currentPlayerIdx >= state.players.length) state.currentPlayerIdx = 0;
+            saveState();
+            updateCurrentPlayerUI();
+            renderPlayersList();
+        }
+
+        // ==========================================
+        // 5. MODE 1: SPIN THE WHEEL
+        // ==========================================
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const numSlices = state.wheelItems.length;
+            const arc = (2 * Math.PI) / numSlices;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2 - 6;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < numSlices; i++) {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + arc);
+                ctx.lineTo(centerX, centerY);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.stroke();
+
+                // Slice Text
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 17px Kanit, sans-serif';
+                ctx.shadowColor = 'rgba(0,0,0,0.8)';
+                ctx.shadowBlur = 4;
+                const text = state.wheelItems[i].length > 16 
+                    ? state.wheelItems[i].substring(0, 15) + '…' 
+                    : state.wheelItems[i];
+                ctx.fillText(text, radius - 22, 6);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            if (state.isSpinning) return;
+            state.isSpinning = true;
+            const btn = document.getElementById('btnSpin');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            const canvas = document.getElementById('wheelCanvas');
+            const extraSpins = 5 + Math.floor(Math.random() * 4); // 5 to 8 full spins
+            const randomDeg = Math.floor(Math.random() * 360);
+            state.currentRotation += (extraSpins * 360) + randomDeg;
+
+            canvas.style.transform = `rotate(${state.currentRotation}deg)`;
+
+            // Simulate tick sounds during spin
+            let ticks = 0;
+            const tickInterval = setInterval(() => {
+                playTone(800 - ticks * 12, 'triangle', 0.04, 0.06);
+                ticks++;
+                if (ticks > 20) clearInterval(tickInterval);
+            }, 190);
+
+            setTimeout(() => {
+                clearInterval(tickInterval);
+                state.isSpinning = false;
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+
+                // Calculate winning slice (Pointer is at top = 270 deg)
+                const normalizedDeg = (360 - (state.currentRotation % 360) + 270) % 360;
+                const sliceAngle = 360 / state.wheelItems.length;
+                const winningIdx = Math.floor(normalizedDeg / sliceAngle) % state.wheelItems.length;
+                const resultText = state.wheelItems[winningIdx];
+
+                showResultModal('🎡', `ผลลัพธ์ของ ${state.players[state.currentPlayerIdx]}`, resultText);
+            }, 4600);
+        }
+
+        // ==========================================
+        // 6. MODE 2: KING'S CUP
+        // ==========================================
+        function createShuffledDeck() {
+            const suits = [
+                { symbol: '♠', color: 'text-slate-900' },
+                { symbol: '♣', color: 'text-slate-900' },
+                { symbol: '♥', color: 'text-red-600' },
+                { symbol: '♦', color: 'text-red-600' }
+            ];
+            const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+            const deck = [];
+            for (const suit of suits) {
+                for (const rank of ranks) {
+                    deck.push({ rank, suit: suit.symbol, color: suit.color });
+                }
+            }
+            // Fisher-Yates shuffle
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function resetDeck() {
+            state.deck = createShuffledDeck();
+            state.cardHistory = [];
+            state.kingsDrawn = 0;
+            document.getElementById('playingCard').classList.remove('is-flipped');
+            document.getElementById('cardsRemaining').textContent = state.deck.length;
+            document.getElementById('kingsCount').textContent = '0/4';
+            document.getElementById('cardRuleTitle').textContent = 'สับไพ่เรียบร้อยแล้ว!';
+            document.getElementById('cardRuleDesc').textContent = 'แตะที่ไพ่ด้านบนเพื่อจั่วใบแรกได้เลย';
+            document.getElementById('cardHistory').innerHTML = '<span class="text-xs text-slate-500 italic self-center">ยังไม่มีไพ่ที่ถูกจั่ว</span>';
+            playTone(500, 'sine', 0.12, 0.1);
+            showToast('🃏 สับสำรับใหม่ 52 ใบแล้ว!');
+        }
+
+        function drawCard() {
+            if (state.deck.length === 0) {
+                showResultModal('🃏', 'ไพ่หมดสำรับแล้ว!', 'กดปุ่ม "เริ่มใหม่" เพื่อสับไพ่รอบต่อไป');
+                return;
+            }
+            const cardEl = document.getElementById('playingCard');
+            const card = state.deck.pop();
+            playTone(620, 'sine', 0.08, 0.12);
+
+            // Reset flip briefly for crisp animation on consecutive draws
+            cardEl.classList.remove('is-flipped');
+            setTimeout(() => {
+                document.getElementById('cardRankTop').textContent = card.rank;
+                document.getElementById('cardRankBottom').textContent = card.rank;
+                document.getElementById('cardSuitTop').textContent = card.suit;
+                document.getElementById('cardSuitBottom').textContent = card.suit;
+                document.getElementById('cardSuitCenter').textContent = card.suit;
+
+                const front = document.getElementById('cardFront');
+                front.className = `card-face card-front p-4 justify-between ${card.color}`;
+
+                cardEl.classList.add('is-flipped');
+
+                // Update Rule Display
+                const rule = KINGS_CUP_RULES[card.rank];
+                document.getElementById('cardRuleTitle').textContent = `${card.rank}${card.suit} - ${rule.title}`;
+                document.getElementById('cardRuleDesc').textContent = rule.desc;
+
+                // Check King's Cup condition
+                if (card.rank === 'K') {
+                    state.kingsDrawn++;
+                    document.getElementById('kingsCount').textContent = `${state.kingsDrawn}/4`;
+                    if (state.kingsDrawn === 4) {
+                        showResultModal('👑', `${state.players[state.currentPlayerIdx]} ซวยแล้ว!`, 'K ใบที่ 4!! ดื่มแก้วกลางหมดแก้ว!!');
+                    } else {
+                        playWinSound();
+                        showToast(`เทลงแก้วกลาง! (K ใบที่ ${state.kingsDrawn}/4)`);
+                    }
+                }
+
+                // Update stats & history
+                document.getElementById('cardsRemaining').textContent = state.deck.length;
+                state.cardHistory.unshift(card);
+                renderCardHistory();
+            }, 150);
+        }
+
+        function renderCardHistory() {
+            const container = document.getElementById('cardHistory');
+            container.innerHTML = '';
+            state.cardHistory.slice(0, 15).forEach(c => {
+                const badge = document.createElement('div');
+                badge.className = `shrink-0 px-2.5 py-1 rounded-lg bg-white font-extrabold text-sm shadow ${c.color}`;
+                badge.textContent = `${c.rank}${c.suit}`;
+                container.appendChild(badge);
+            });
+        }
+
+        // ==========================================
+        // 7. MODE 3: TRUTH OR DARE
+        // ==========================================
+        function pickTruthOrDare(type) {
+            const isTruth = type === 'truth';
+            const list = isTruth ? state.truths : state.dares;
+            const randomItem = list[Math.floor(Math.random() * list.length)];
+
+            const card = document.getElementById('todCard');
+            const badge = document.getElementById('todBadge');
+            const textEl = document.getElementById('todText');
+            const btnDrink = document.getElementById('btnTodDrink');
+
+            badge.classList.remove('hidden');
+            btnDrink.classList.remove('hidden');
+
+            if (isTruth) {
+                badge.textContent = '💬 จริง (TRUTH)';
+                badge.className = 'mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-cyan-400 text-slate-950';
+                card.className = 'animate-pop w-full max-w-lg min-h-[210px] rounded-3xl bg-gradient-to-br from-cyan-950/90 to-slate-900 border-2 border-cyan-400 p-6 flex flex-col items-center justify-center text-center shadow-2xl glow-cyan';
+                playTone(587.33, 'sine', 0.15, 0.12);
+            } else {
+                badge.textContent = '🔥 ท้า (DARE)';
+                badge.className = 'mb-3 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-500 text-white';
+                card.className = 'animate-pop w-full max-w-lg min-h-[210px] rounded-3xl bg-gradient-to-br from-pink-950/90 to-slate-900 border-2 border-pink-500 p-6 flex flex-col items-center justify-center text-center shadow-2xl glow-pink';
+                playTone(392.00, 'sawtooth', 0.15, 0.1);
+            }
+
+            textEl.textContent = randomItem;
+            // Re-trigger pop animation
+            void card.offsetWidth;
+        }
+
+        function todDrinkPenalty() {
+            showResultModal('🍺', `${state.players[state.currentPlayerIdx]} ยอมแพ้!`, 'ไม่ทำก็จัดไป 2 อึกเน้นๆ!');
+            document.getElementById('btnTodDrink').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 8. CUSTOM PROMPTS SETTINGS
+        // ==========================================
+        function addCustomItem(e) {
+            e.preventDefault();
+            const cat = document.getElementById('customCategory').value;
+            const input = document.getElementById('customItemInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            if (cat === 'wheel') {
+                state.wheelItems.push(val);
+                drawWheel();
+            } else if (cat === 'truth') {
+                state.truths.push(val);
+            } else if (cat === 'dare') {
+                state.dares.push(val);
+            }
+            saveState();
+            input.value = '';
+            playWinSound();
+            showToast('✅ เพิ่มคำสั่งใหม่เรียบร้อยแล้ว!');
+        }
+
+        function resetAllDefaults() {
+            state.wheelItems = [...DEFAULT_WHEEL_ITEMS];
+            state.truths = [...DEFAULT_TRUTHS];
+            state.dares = [...DEFAULT_DARES];
+            saveState();
+            drawWheel();
+            showToast('รีเซ็ตคำสั่งเป็นค่าเริ่มต้นแล้ว!');
+        }
+
+        // ==========================================
+        // 9. INITIALIZATION ON LOAD
+        // ==========================================
+        window.onload = function() {
+            lucide.createIcons();
+            updateCurrentPlayerUI();
+            drawWheel();
+            resetDeck();
+        };
+    </script>
+</body>
+</html>
